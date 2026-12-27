@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIBKO — студия фитнеса и гибкости в Академическом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Настройка цветовой палитры и шрифтов студии GIBKO
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gibko: {
+              bg: '#121110',
+              card: '#1B1918',
+              cardHover: '#23201E',
+              border: '#2F2A26',
+              accent: '#E2A97E',
+              accentHover: '#D49566',
+              text: '#F5F0EB',
+              muted: '#ABA198',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            glow: '0 0 40px -10px rgba(226, 169, 126, 0.25)',
+            'glow-sm': '0 0 20px -5px rgba(226, 169, 126, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Базовые стили и защита от горизонтального скролла */
+    body {
+      background-color: #121110;
+      color: #F5F0EB;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Тёплое фоновое свечение */
+    .led-glow {
+      background: radial-gradient(circle, rgba(226, 169, 126, 0.15) 0%, rgba(18, 17, 16, 0) 70%);
+    }
+
+    /* Плавное появление элементов при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Градиентные плейсхолдеры для карточек «Залы и зоны» (без картинок) */
+    .zone-grad-1 { background: linear-gradient(145deg, #2D221B 0%, #1B1918 60%, #121110 100%); }
+    .zone-grad-2 { background: linear-gradient(145deg, #1F1C1A 0%, #31251D 58%, #121110 100%); }
+    .zone-grad-3 { background: linear-gradient(145deg, #2A231F 0%, #1C1917 62%, #121110 100%); }
+    .zone-grad-4 { background: linear-gradient(145deg, #241E1A 0%, #322720 58%, #121110 100%); }
+    .zone-grad-5 { background: linear-gradient(145deg, #1C1918 0%, #2B231D 60%, #121110 100%); }
+    .zone-grad-6 { background: linear-gradient(145deg, #1F231E 0%, #28231D 60%, #121110 100%); }
+
+    /* Анимация модального окна */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop.is-open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body class="bg-gibko-bg text-gibko-text antialiased selection:bg-gibko-accent selection:text-gibko-bg">
+
+  <!-- Фиксированная шапка с бургер-меню -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-gibko-border/80 bg-gibko-bg/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#" class="text-xl sm:text-2xl font-extrabold tracking-[0.22em] text-gibko-text hover:text-gibko-accent transition-colors">
+        GIBKO
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gibko-muted">
+        <a href="#zones" class="hover:text-gibko-text transition-colors">Залы и зоны</a>
+        <a href="#advantages" class="hover:text-gibko-text transition-colors">Преимущества</a>
+        <a href="#reviews" class="hover:text-gibko-text transition-colors">Отзывы</a>
+        <a href="#contacts" class="hover:text-gibko-text transition-colors">Контакты</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="openModal('Пробное занятие')"
+          class="hidden sm:inline-flex items-center justify-center rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg text-sm font-semibold px-5 py-2.5 transition-all duration-200 shadow-glow-sm"
+        >
+          Записаться
+        </button>
+
+        <button
+          id="burgerBtn"
+          type="button"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-gibko-border bg-gibko-card text-gibko-text hover:border-gibko-accent/60 transition-colors"
+        >
+          <svg id="burgerOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="burgerCloseIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильное меню -->
+    <div id="mobileMenu" class="md:hidden hidden border-t border-gibko-border bg-gibko-bg/95 backdrop-blur-md">
+      <div class="px-5 py-5 flex flex-col gap-3">
+        <a href="#zones" class="mobile-link py-2 text-base font-medium text-gibko-text hover:text-gibko-accent transition-colors">Залы и зоны</a>
+        <a href="#advantages" class="mobile-link py-2 text-base font-medium text-gibko-text hover:text-gibko-accent transition-colors">Преимущества</a>
+        <a href="#reviews" class="mobile-link py-2 text-base font-medium text-gibko-text hover:text-gibko-accent transition-colors">Отзывы</a>
+        <a href="#contacts" class="mobile-link py-2 text-base font-medium text-gibko-text hover:text-gibko-accent transition-colors">Контакты</a>
+        <button
+          type="button"
+          onclick="openModal('Пробное занятие'); closeMobileMenu();"
+          class="mt-2 w-full rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg text-sm font-semibold px-5 py-3 transition-colors"
+        >
+          Записаться
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero-экран -->
+    <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 overflow-hidden">
+      <div class="led-glow pointer-events-none absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full"></div>
+
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-gibko-border bg-gibko-card px-4 py-1.5 text-xs font-medium tracking-wider uppercase text-gibko-accent mb-6">
+              <span class="w-1.5 h-1.5 rounded-full bg-gibko-accent"></span>
+              Екатеринбург · Академический
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-[3.3rem] font-bold tracking-tight leading-[1.12] text-gibko-text mb-5">
+              GIBKO — студия фитнеса и гибкости в Академическом
+            </h1>
+
+            <p class="text-base sm:text-lg text-gibko-muted leading-relaxed max-w-2xl mb-8">
+              Широкий выбор направлений для любого уровня подготовки, опытные тренеры и продуманный комфорт. Занимайтесь в удовольствие, пока за ребёнком присмотрит няня в детской зоне.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3.5 mb-5">
+              <button
+                type="button"
+                onclick="openModal('Пробное занятие')"
+                class="w-full sm:w-auto rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg font-semibold text-sm sm:text-base px-7 py-3.5 transition-all duration-200 shadow-glow-sm"
+              >
+                Записаться на занятие
+              </button>
+              <a
+                href="tel:+79935082303"
+                class="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-gibko-border bg-gibko-card hover:border-gibko-accent/70 hover:text-gibko-accent text-gibko-text font-medium text-sm sm:text-base px-7 py-3.5 transition-all duration-200"
+              >
+                +7 (993) 508-23-03
+              </a>
+            </div>
+
+            <!-- Кнопки соцсетей в Hero -->
+            <div class="flex flex-wrap items-center gap-3 mb-8">
+              <a
+                href="https://t.me/gibkostudio"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full border border-gibko-border bg-gibko-card hover:border-gibko-accent/70 hover:text-gibko-accent text-gibko-text text-xs sm:text-sm font-medium px-4 py-2 transition-all duration-200"
+              >
+                <svg class="w-4 h-4 text-gibko-accent" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                Telegram
+              </a>
+              <a
+                href="https://www.instagram.com/gibko.studio?bqrl=MXExeGZwMjRxajFocQ=="
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full border border-gibko-border bg-gibko-card hover:border-gibko-accent/70 hover:text-gibko-accent text-gibko-text text-xs sm:text-sm font-medium px-4 py-2 transition-all duration-200"
+              >
+                <svg class="w-4 h-4 text-gibko-accent" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                Instagram
+              </a>
+            </div>
+
+            <!-- Бейджи особенностей -->
+            <div class="flex flex-wrap gap-2.5">
+              <span class="inline-flex items-center gap-2 rounded-xl border border-gibko-border bg-gibko-card px-3.5 py-2 text-xs sm:text-sm text-gibko-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-gibko-accent"></span>
+                Wi-Fi
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-xl border border-gibko-border bg-gibko-card px-3.5 py-2 text-xs sm:text-sm text-gibko-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-gibko-accent"></span>
+                Оплата картой
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-xl border border-gibko-border bg-gibko-card px-3.5 py-2 text-xs sm:text-sm text-gibko-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-gibko-accent"></span>
+                Парковка
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-xl border border-gibko-border bg-gibko-card px-3.5 py-2 text-xs sm:text-sm text-gibko-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-gibko-accent"></span>
+                Детская зона с няней
+              </span>
+            </div>
+          </div>
+
+          <!-- Карточка абонемента и адреса -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl border border-gibko-border bg-gibko-card p-7 sm:p-9 shadow-glow relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-gibko-accent to-transparent opacity-80"></div>
+
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gibko-muted mb-3">
+                Абонемент (месяц)
+              </p>
+              <div class="flex items-baseline gap-2 mb-6">
+                <span class="text-4xl sm:text-5xl font-bold tracking-tight text-gibko-accent">от 4 000 ₽</span>
+                <span class="text-sm sm:text-base text-gibko-muted">/ месяц</span>
+              </div>
+
+              <div class="space-y-4 border-t border-gibko-border pt-6 mb-7">
+                <div>
+                  <p class="text-xs uppercase tracking-wider text-gibko-muted mb-1">Адрес студии</p>
+                  <p class="text-sm sm:text-base text-gibko-text font-medium leading-snug">
+                    Свердловская область, Екатеринбург, проспект Академика Сахарова, 39, этаж 1
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-wider text-gibko-muted mb-1">Рейтинг и отклики</p>
+                  <p class="text-sm font-medium text-gibko-text flex items-center gap-2">
+                    <span class="text-gibko-accent tracking-widest">★★★★★</span>
+                    <span>54 отзыва на картах</span>
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="openModal('Абонемент от 4 000 ₽ / месяц')"
+                class="w-full rounded-full border border-gibko-accent/50 bg-gibko-accent/10 hover:bg-gibko-accent hover:text-gibko-bg text-gibko-accent font-semibold text-sm py-3.5 transition-all duration-200"
+              >
+                Узнать об абонементе
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция «Залы и зоны» (градиентные карточки-плейсхолдеры без картинок) -->
+    <section id="zones" class="py-16 sm:py-24 border-t border-gibko-border/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-14 reveal">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gibko-accent mb-2">Пространство</p>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gibko-text mb-3">
+            Залы и зоны
+          </h2>
+          <p class="text-gibko-muted text-sm sm:text-base">
+            Продуманные зоны для тренировок, восстановления, семейного комфорта и выездных практик.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <article class="reveal zone-grad-1 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Зал 01
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Зал с зеркалами и гамаками</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Тёплая подсветка зеркал, просторное покрытие и подвесное оборудование для контроля техники.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal zone-grad-2 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Зал 02
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Зона растяжки и подвесных практик</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Глубокая работа над гибкостью, разгрузка спины и мягкое восстановление после нагрузок.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal zone-grad-3 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Команда
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Команда тренеров</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Внимательные наставники — включая тренера Дарью, которую отмечают гости в отзывах.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal zone-grad-4 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Семья
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Детская зона с комплексом и горкой</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Безопасный игровой комплекс, горка и присмотр няни, пока вы занимаетесь в зале.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal zone-grad-5 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Комфорт
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Игровое пространство</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Уютный уголок для спокойных игр, творчества и ожидания после тренировки.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal zone-grad-6 rounded-3xl border border-gibko-border p-6 sm:p-7 flex flex-col justify-between min-h-[210px] hover:border-gibko-accent/60 transition-all duration-200">
+            <span class="inline-flex w-fit items-center rounded-full border border-gibko-accent/30 bg-gibko-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gibko-accent">
+              Outdoor
+            </span>
+            <div class="mt-6">
+              <span class="block w-8 h-[2px] bg-gibko-accent mb-3"></span>
+              <h3 class="text-lg font-semibold text-gibko-text mb-1.5">Выездные тренировки на природе</h3>
+              <p class="text-sm text-gibko-muted leading-relaxed">
+                Сезонные практики на свежем воздухе в Академическом — энергия движения и смена обстановки.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section id="advantages" class="py-16 sm:py-24 border-t border-gibko-border/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-14 reveal">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gibko-accent mb-2">Преимущества</p>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gibko-text">
+            Почему выбирают GIBKO
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-7 hover:border-gibko-accent/50 hover:bg-gibko-cardHover transition-all duration-200">
+            <h3 class="text-lg font-semibold text-gibko-text mb-2">Широкий выбор направлений</h3>
+            <p class="text-sm text-gibko-muted leading-relaxed">
+              Растяжка, подвесные практики, танцы и фитнес в одном месте для любого уровня подготовки.
+            </p>
+          </div>
+
+          <div class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-7 hover:border-gibko-accent/50 hover:bg-gibko-cardHover transition-all duration-200">
+            <h3 class="text-lg font-semibold text-gibko-text mb-2">Детская зона с няней</h3>
+            <p class="text-sm text-gibko-muted leading-relaxed">
+              Удобно оставить ребёнка на время тренировки в продуманной детской зоне.
+            </p>
+          </div>
+
+          <div class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-7 hover:border-gibko-accent/50 hover:bg-gibko-cardHover transition-all duration-200">
+            <h3 class="text-lg font-semibold text-gibko-text mb-2">Комфорт и сервис</h3>
+            <p class="text-sm text-gibko-muted leading-relaxed">
+              Wi-Fi, оплата картой, парковка и стильный интерьер без лишних хлопот.
+            </p>
+          </div>
+
+          <div class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-7 hover:border-gibko-accent/50 hover:bg-gibko-cardHover transition-all duration-200">
+            <h3 class="text-lg font-semibold text-gibko-text mb-2">Рядом с домом</h3>
+            <p class="text-sm text-gibko-muted leading-relaxed">
+              Первый этаж на проспекте Академика Сахарова, 39 в Академическом районе.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отзывы клиентов -->
+    <section id="reviews" class="py-16 sm:py-24 border-t border-gibko-border/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-14 reveal">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gibko-accent mb-2">54 отзыва на картах</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gibko-text">
+              Отзывы клиентов
+            </h2>
+          </div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-gibko-border bg-gibko-card px-4 py-2 text-sm text-gibko-muted">
+            <span class="text-gibko-accent tracking-widest">★★★★★</span>
+            <span>Реальные впечатления гостей</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <article class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="text-gibko-accent text-sm tracking-[0.2em] mb-4">★★★★★</div>
+              <p class="text-sm sm:text-base text-gibko-muted leading-relaxed mb-6">
+                «Очень нравится эта студия! Большой плюс, что в одном месте собрано столько широкое количество направлений. Но отдельно хочется отметить комфорт: в самой студии есть абсолютно все удобства, все продумано до мелочей. Тренеры — потрясающие профессионалы. После каждого занятия выходишь обновленной и с отличным настроением!»
+              </p>
+            </div>
+            <div class="border-t border-gibko-border/80 pt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-gibko-text">Юли Осокина</span>
+              <span class="text-gibko-muted text-xs">28 октября</span>
+            </div>
+          </article>
+
+          <article class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="text-gibko-accent text-sm tracking-[0.2em] mb-4">★★★★★</div>
+              <p class="text-sm sm:text-base text-gibko-muted leading-relaxed mb-6">
+                «Самая классная студия в Академе. Рядом с домом, множество направлений и самые лучшие тренеры!»
+              </p>
+            </div>
+            <div class="border-t border-gibko-border/80 pt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-gibko-text">Дмитрий Н.</span>
+              <span class="text-gibko-muted text-xs">30 сентября</span>
+            </div>
+          </article>
+
+          <article class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="text-gibko-accent text-sm tracking-[0.2em] mb-4">★★★★★</div>
+              <p class="text-sm sm:text-base text-gibko-muted leading-relaxed mb-6">
+                «Моя жена занимается в студии GIBKO уже полгода. Очень удобно, что можно ребенка оставить во время занятия в детской зоне с няней! Результат есть, рядом с домом, опытные тренеры!»
+              </p>
+            </div>
+            <div class="border-t border-gibko-border/80 pt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-gibko-text">Отзыв о детской зоне с няней</span>
+              <span class="text-gibko-muted text-xs">10 августа 2025</span>
+            </div>
+          </article>
+
+          <article class="reveal rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="text-gibko-accent text-sm tracking-[0.2em] mb-4">★★★★★</div>
+              <p class="text-sm sm:text-base text-gibko-muted leading-relaxed mb-6">
+                «Как здорово, что рядом с домом есть такая классная студия, где можно найти тренировки по душе. И я нашла, а вместе с тренировками нашла и своего тренера Дарью. С ней и танцы и растяжка проходят эффективно и зажигательно.»
+              </p>
+            </div>
+            <div class="border-t border-gibko-border/80 pt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-gibko-text">Татьяна Нечипурук</span>
+              <span class="text-gibko-muted text-xs">30 декабря 2025</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер и контакты -->
+  <footer id="contacts" class="border-t border-gibko-border/80 bg-gibko-card/40 py-14 sm:py-20">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <a href="#" class="text-2xl font-extrabold tracking-[0.22em] text-gibko-text hover:text-gibko-accent transition-colors">
+            GIBKO
+          </a>
+          <p class="text-sm text-gibko-muted mt-2">
+            Студия фитнеса и гибкости в Академическом районе Екатеринбурга.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="openModal('Пробное занятие')"
+          class="w-full sm:w-auto rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg font-semibold text-sm px-6 py-3 transition-colors shadow-glow-sm"
+        >
+          Записаться на занятие
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="rounded-2xl border border-gibko-border bg-gibko-card p-5">
+          <p class="text-xs uppercase tracking-wider text-gibko-muted mb-1.5">Адрес</p>
+          <p class="text-sm sm:text-base font-medium text-gibko-text">
+            Екатеринбург, проспект Академика Сахарова, 39, этаж 1
+          </p>
+        </div>
+        <div class="rounded-2xl border border-gibko-border bg-gibko-card p-5">
+          <p class="text-xs uppercase tracking-wider text-gibko-muted mb-1.5">Телефон</p>
+          <a href="tel:+79935082303" class="text-sm sm:text-base font-semibold text-gibko-accent hover:text-gibko-accentHover transition-colors">
+            +7 (993) 508-23-03
+          </a>
+        </div>
+        <div class="rounded-2xl border border-gibko-border bg-gibko-card p-5">
+          <p class="text-xs uppercase tracking-wider text-gibko-muted mb-1.5">Абонемент</p>
+          <p class="text-sm sm:text-base font-medium text-gibko-text">
+            от 4 000 ₽ / месяц
+          </p>
+        </div>
+      </div>
+
+      <!-- Кнопки соцсетей в футере -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-10">
+        <a
+          href="https://t.me/gibkostudio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border border-gibko-border bg-gibko-card hover:border-gibko-accent/70 hover:text-gibko-accent text-gibko-text text-sm font-medium px-6 py-3 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 text-gibko-accent" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          Telegram: @gibkostudio
+        </a>
+        <a
+          href="https://www.instagram.com/gibko.studio?bqrl=MXExeGZwMjRxajFocQ=="
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border border-gibko-border bg-gibko-card hover:border-gibko-accent/70 hover:text-gibko-accent text-gibko-text text-sm font-medium px-6 py-3 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 text-gibko-accent" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          Instagram: @gibko.studio
+        </a>
+      </div>
+
+      <div class="border-t border-gibko-border/70 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-gibko-muted">
+        <span>© 2026 GIBKO — студия фитнеса и гибкости</span>
+        <span>Wi-Fi · Оплата картой · Парковка · Детская зона с няней</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно записи -->
+  <div
+    id="bookingModal"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-panel relative w-full max-w-md rounded-3xl border border-gibko-border bg-gibko-card p-6 sm:p-8 shadow-2xl">
+      <button
+        type="button"
+        id="closeModalX"
+        aria-label="Закрыть окно"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gibko-border bg-gibko-bg text-gibko-muted hover:text-gibko-text hover:border-gibko-accent/50 flex items-center justify-center transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="modalFormState">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gibko-accent mb-1">GIBKO</p>
+        <h3 id="modalTitle" class="text-2xl font-bold text-gibko-text mb-2">Запись на занятие</h3>
+        <p class="text-sm text-gibko-muted mb-6">
+          Оставьте контакты, и мы свяжемся с вами, чтобы подобрать удобное время.
+        </p>
+
+        <form id="bookingForm" class="space-y-4">
+          <div>
+            <label for="clientName" class="block text-xs font-medium uppercase tracking-wider text-gibko-muted mb-1.5">
+              Имя
+            </label>
+            <input
+              id="clientName"
+              type="text"
+              required
+              placeholder="Как к вам обращаться"
+              class="w-full rounded-2xl border border-gibko-border bg-gibko-bg px-4 py-3 text-sm text-gibko-text placeholder:text-gibko-muted/50 focus:outline-none focus:border-gibko-accent focus:ring-2 focus:ring-gibko-accent/20"
+            />
+          </div>
+
+          <div>
+            <label for="clientPhone" class="block text-xs font-medium uppercase tracking-wider text-gibko-muted mb-1.5">
+              Телефон
+            </label>
+            <input
+              id="clientPhone"
+              type="tel"
+              required
+              placeholder="+7 (993) 508-23-03"
+              class="w-full rounded-2xl border border-gibko-border bg-gibko-bg px-4 py-3 text-sm text-gibko-text placeholder:text-gibko-muted/50 focus:outline-none focus:border-gibko-accent focus:ring-2 focus:ring-gibko-accent/20"
+            />
+          </div>
+
+          <div>
+            <label for="formatSelect" class="block text-xs font-medium uppercase tracking-wider text-gibko-muted mb-1.5">
+              Формат
+            </label>
+            <select
+              id="formatSelect"
+              class="w-full rounded-2xl border border-gibko-border bg-gibko-bg px-4 py-3 text-sm text-gibko-text focus:outline-none focus:border-gibko-accent focus:ring-2 focus:ring-gibko-accent/20"
+            >
+              <option value="Пробное занятие">Пробное занятие</option>
+              <option value="Абонемент от 4 000 ₽ / месяц">Абонемент от 4 000 ₽ / месяц</option>
+              <option value="Растяжка / подвесные практики">Растяжка / подвесные практики</option>
+              <option value="Танцы и фитнес">Танцы и фитнес</option>
+              <option value="Занятие с детской зоной (няней)">Занятие с детской зоной (няней)</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg font-semibold text-sm py-3.5 transition-colors shadow-glow-sm mt-2"
+          >
+            Отправить заявку
+          </button>
+        </form>
+      </div>
+
+      <div id="modalSuccessState" class="hidden text-center py-4">
+        <div class="w-14 h-14 rounded-full bg-gibko-accent/15 text-gibko-accent flex items-center justify-center mx-auto mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-gibko-text mb-2">Заявка отправлена</h3>
+        <p class="text-sm text-gibko-muted leading-relaxed mb-6">
+          Спасибо! Мы получили ваш запрос на запись в <span class="text-gibko-text font-medium">GIBKO</span> и скоро перезвоним.
+        </p>
+        <button
+          type="button"
+          id="closeModalBtn"
+          class="w-full rounded-full bg-gibko-accent hover:bg-gibko-accentHover text-gibko-bg font-semibold text-sm py-3.5 transition-colors"
+        >
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Мобильное бургер-меню
+    const burgerBtn = document.getElementById('burgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const burgerOpenIcon = document.getElementById('burgerOpenIcon');
+    const burgerCloseIcon = document.getElementById('burgerCloseIcon');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+      burgerOpenIcon.classList.remove('hidden');
+      burgerCloseIcon.classList.add('hidden');
+      burgerBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    burgerBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        burgerOpenIcon.classList.add('hidden');
+        burgerCloseIcon.classList.remove('hidden');
+        burgerBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMobileMenu();
+      }
+    });
+
+    mobileLinks.forEach((link) => link.addEventListener('click', closeMobileMenu));
+
+    // Плавное появление блоков при скролле
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+    revealElements.forEach((el) => revealObserver.observe(el));
+
+    // Модальное окно записи без перезагрузки страницы
+    const bookingModal = document.getElementById('bookingModal');
+    const modalFormState = document.getElementById('modalFormState');
+    const modalSuccessState = document.getElementById('modalSuccessState');
+    const bookingForm = document.getElementById('bookingForm');
+    const formatSelect = document.getElementById('formatSelect');
+    const closeModalX = document.getElementById('closeModalX');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openModal(selectedFormat) {
+      modalFormState.classList.remove('hidden');
+      modalSuccessState.classList.add('hidden');
+      bookingForm.reset();
+
+      if (selectedFormat) {
+        for (let i = 0; i < formatSelect.options.length; i++) {
+          if (formatSelect.options[i].value === selectedFormat) {
+            formatSelect.selectedIndex = i;
+            break;
+          }
+        }
+      }
+
+      bookingModal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      bookingModal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    closeModalX.addEventListener('click', closeModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    bookingModal.addEventListener('click', (e) => {
+      if (e.target === bookingModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && bookingModal.classList.contains('is-open')) closeModal();
+    });
+
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      modalFormState.classList.add('hidden');
+      modalSuccessState.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
